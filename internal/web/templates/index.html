@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dead Letter Digest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    :root {
+      --bg-page: #141312;
+      --bg-card: #1b1a18;
+      --bg-inset: #161513;
+      --bg-raised: #252320;
+      --bg-raised-hover: #2d2b27;
+      --border-hairline: rgba(239, 233, 222, 0.08);
+      --border-strong: rgba(239, 233, 222, 0.16);
+      --text-primary: #efe9de;
+      --text-secondary: #a9a296;
+      --text-muted: #8c8579;
+      --accent: #d49b54;
+      --positive: #62b386;
+      --negative: #e07a73;
+      --negative-bg: #231817;
+      --negative-border: rgba(224, 122, 115, 0.28);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-serif: "Newsreader", ui-serif, Georgia, Cambria, serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @layer base {
+      html {
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        color-scheme: dark;
+      }
+
+      body {
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      ::selection {
+        background-color: rgba(212, 155, 84, 0.24);
+        color: var(--text-primary);
+      }
+
+      summary::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    .font-editorial {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+    }
+
+    .font-meta {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sheet-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 rgba(239, 233, 222, 0.05);
+    }
+
+    .btn-primary {
+      background-color: var(--text-primary);
+      color: var(--bg-page);
+      transition-property: background-color, transform;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: #e3dbce;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-raised);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 rgba(239, 233, 222, 0.06);
+      color: var(--text-primary);
+      transition-property: background-color, border-color, transform;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-raised-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition-property: color, background-color, border-color, transform;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-raised);
+      border-color: var(--border-hairline);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .field-control {
+      background-color: var(--bg-inset);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      transition-property: border-color, background-color;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    .field-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .field-control:hover {
+      border-color: var(--border-strong);
+    }
+
+    .field-control:focus-visible {
+      outline: none;
+      border-color: rgba(212, 155, 84, 0.65);
+      box-shadow: 0 0 0 2px rgba(212, 155, 84, 0.16);
+    }
+
+    .focus-ring:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--bg-page), 0 0 0 4px rgba(212, 155, 84, 0.65);
+    }
+
+    .transition-control {
+      transition-property: color, background-color, border-color, transform;
+      transition-duration: 150ms;
+      transition-timing-function: var(--ease-out);
+    }
+
+    .hm-l0 {
+      fill: #22201d;
+      stroke: rgba(239, 233, 222, 0.06);
+      stroke-width: 1;
+    }
+
+    .hm-l1 { fill: #4f3a21; }
+    .hm-l2 { fill: #7d582b; }
+    .hm-l3 { fill: #ab793b; }
+    .hm-l4 { fill: #d49b54; }
+
+    .hm-today {
+      stroke: rgba(239, 233, 222, 0.65);
+      stroke-width: 1;
+    }
+
+    .hm-label {
+      fill: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 9px;
+    }
+
+    @keyframes sheet-enter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .enter-sheet {
+      animation: sheet-enter 360ms var(--ease-out) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .enter-sheet {
+        animation: none;
+      }
+      .btn-primary:active,
+      .btn-secondary:active,
+      .btn-ghost:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="mx-auto w-full max-w-[720px] px-6 py-8 sm:py-12 flex flex-col gap-8">
+
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--border-hairline)]">
+      <div class="flex flex-col gap-2">
+        <a href="/" class="inline-flex items-center gap-2 text-[var(--text-primary)] w-fit rounded-md focus-ring">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="shrink-0">
+            <rect x="1.5" y="3" width="13" height="10" rx="2" stroke="#efe9de" stroke-width="1.3" />
+            <path d="M2 4.5L8 9L14 4.5" stroke="#8c8579" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="12.5" cy="10.5" r="1.5" fill="#d49b54" />
+          </svg>
+          <span class="text-base font-medium leading-none">Dead Letter Digest</span>
+        </a>
+        <p class="font-meta text-xs text-[var(--text-muted)] leading-4">{{.TodayDisplay}}</p>
+      </div>
+
+      <div class="flex flex-col sm:items-end gap-2 w-full sm:w-48">
+        <div class="flex items-center justify-between sm:justify-end gap-2 w-full font-meta text-xs leading-4">
+          <span class="text-[var(--text-primary)]">{{.ReadCount}}</span>
+          <span class="text-[var(--text-muted)]">/ {{.TotalCount}} read</span>
+        </div>
+        <div class="w-full h-1 rounded-sm bg-[var(--bg-raised)] overflow-hidden" role="progressbar" aria-valuenow="{{.ReadCount}}" aria-valuemin="0" aria-valuemax="{{.TotalCount}}" aria-label="Library reading progress">
+          <div class="h-full rounded-sm bg-[var(--accent)]" style="width: {{.ProgressPct}}%"></div>
+        </div>
+      </div>
+    </header>
+
+    {{if .ErrorMsg}}
+    <div role="alert" class="flex items-start gap-3 rounded-xl px-4 py-3 text-sm leading-5 text-[var(--negative)] bg-[var(--negative-bg)] border border-[var(--negative-border)]">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 mt-0.5">
+        <circle cx="12" cy="12" r="9" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <circle cx="12" cy="16" r="0.5" fill="currentColor" />
+      </svg>
+      <span>{{.ErrorMsg}}</span>
+    </div>
+    {{end}}
+
+    <main class="enter-sheet flex flex-col gap-6">
+      {{if .HasPick}}
+      <article class="sheet-surface rounded-xl overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-inset)] text-xs leading-4">
+          <span class="text-[var(--text-secondary)] truncate max-w-full">{{.Pick.ThemeName}}</span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-meta text-[var(--text-muted)]">
+            {{if .SourceLabel}}<span>{{.SourceLabel}}</span>{{end}}
+            <span>{{.Pick.EstMinutes}} min</span>
+            <span>{{.Pick.LengthTag}}</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 flex flex-col gap-8">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p class="text-sm text-[var(--text-secondary)] leading-5">{{.Pick.Topic}}</p>
+              {{if .PickHost}}
+              <span class="font-meta text-xs text-[var(--text-muted)] leading-4">{{.PickHost}}</span>
+              {{end}}
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-4xl font-normal leading-[1.14] tracking-[-0.015em] text-[var(--text-primary)]">
+              <a href="{{if .DoneToday}}{{.Pick.URL}}{{else}}/open{{end}}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 {{if not .DoneToday}}data-open-article{{end}}
+                 class="rounded-sm focus-ring hover:underline decoration-[rgba(239,233,222,0.3)] underline-offset-4 transition-control">
+                {{.Pick.Title}}
+              </a>
+            </h1>
+
+            {{if .Pick.Summary}}
+            <p class="text-[15px] leading-6 text-[var(--text-secondary)] max-w-[60ch]">
+              {{.Pick.Summary}}
+            </p>
+            {{end}}
+          </div>
+
+          {{if .Prompts}}
+          <section class="pt-6 border-t border-[var(--border-hairline)] flex flex-col gap-4" aria-labelledby="prompts-heading">
+            <h2 id="prompts-heading" class="text-xs font-medium text-[var(--text-muted)] leading-4">Recall prompts</h2>
+            <ol class="flex flex-col gap-3">
+              {{range $i, $prompt := .Prompts}}
+              <li class="grid grid-cols-[24px_1fr] gap-3 items-baseline text-sm leading-6 text-[var(--text-primary)]">
+                <span class="font-meta text-xs text-[var(--accent)] leading-6">{{padIndex $i}}</span>
+                <span>{{$prompt}}</span>
+              </li>
+              {{end}}
+            </ol>
+          </section>
+          {{end}}
+
+          <div class="pt-6 border-t border-[var(--border-hairline)] flex flex-wrap items-center gap-3">
+            {{if .DoneToday}}
+            <form method="POST" action="/another">
+              <button type="submit" class="btn-primary focus-ring inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-sm font-medium cursor-pointer">
+                <span>Read another</span>
+              </button>
+            </form>
+            <a href="{{.Pick.URL}}" target="_blank" rel="noopener noreferrer"
+               class="btn-secondary focus-ring inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-sm font-medium">
+              <span>Open article</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+                <path d="M7 17L17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+            <span class="inline-flex items-center gap-2 h-10 px-2 text-sm text-[var(--positive)] sm:ml-auto">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+              <span>Done for today</span>
+            </span>
+            {{else}}
+            <a href="/open" target="_blank" rel="noopener noreferrer" data-open-article
+               class="btn-primary focus-ring inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-sm font-medium">
+              <span>Open article</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+                <path d="M7 17L17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+            <form method="POST" action="/swap">
+              <button type="submit" class="btn-ghost focus-ring inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg text-sm font-normal cursor-pointer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                <span>Swap pick</span>
+              </button>
+            </form>
+            {{end}}
+          </div>
+        </div>
+      </article>
+      {{else}}
+      <section class="sheet-surface rounded-xl p-8 sm:p-12 flex flex-col items-center text-center gap-4">
+        <div class="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-hairline)] text-[var(--text-muted)]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </div>
+        <div class="flex flex-col gap-2 max-w-[44ch]">
+          <h1 class="font-editorial text-2xl font-normal leading-tight text-[var(--text-primary)]">No unread articles in active themes</h1>
+          <p class="text-sm leading-6 text-[var(--text-secondary)]">Enable another theme in rotation below, or queue a new article URL</p>
+        </div>
+      </section>
+      {{end}}
+
+      <section class="sheet-surface rounded-xl p-6 flex flex-col gap-4" aria-labelledby="activity-heading">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="activity-heading" class="text-sm font-medium text-[var(--text-primary)] leading-5">Reading activity</h2>
+          <dl class="flex flex-wrap items-center gap-x-5 gap-y-1 font-meta text-xs leading-4">
+            <div class="flex items-baseline gap-2">
+              <dt class="text-[var(--text-muted)]">Streak</dt>
+              <dd class="text-[var(--text-primary)]">{{.Heatmap.Streak}}d</dd>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <dt class="text-[var(--text-muted)]">Active</dt>
+              <dd class="text-[var(--text-primary)]">{{.Heatmap.ActiveDays}}d</dd>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <dt class="text-[var(--text-muted)]">Today</dt>
+              <dd class="text-[var(--text-primary)]">{{.Heatmap.ReadsToday}}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <svg viewBox="0 0 {{.Heatmap.Width}} {{.Heatmap.Height}}" role="img" aria-label="Reading activity over the last 52 weeks" class="block w-full h-auto">
+          {{range .Heatmap.Months}}
+          <text x="{{.X}}" y="9" class="hm-label">{{.Label}}</text>
+          {{end}}
+          <text x="0" y="{{index .Heatmap.DayLabelY 0}}" class="hm-label">Mon</text>
+          <text x="0" y="{{index .Heatmap.DayLabelY 1}}" class="hm-label">Wed</text>
+          <text x="0" y="{{index .Heatmap.DayLabelY 2}}" class="hm-label">Fri</text>
+          {{range .Heatmap.Cells}}
+          <rect x="{{.X}}" y="{{.Y}}" width="{{$.Heatmap.CellSize}}" height="{{$.Heatmap.CellSize}}" rx="2" class="hm-l{{.Level}}{{if .IsToday}} hm-today{{end}}">
+            <title>{{.Title}}</title>
+          </rect>
+          {{end}}
+        </svg>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 font-meta text-xs leading-4 text-[var(--text-muted)]">
+          <span>{{.Heatmap.ReadsInWindow}} {{if eq .Heatmap.ReadsInWindow 1}}read{{else}}reads{{end}} in the last 52 weeks</span>
+          <div class="flex items-center gap-2" aria-hidden="true">
+            <span>Less</span>
+            <svg width="58" height="10" viewBox="0 0 58 10" class="block">
+              <rect x="0" y="0" width="10" height="10" rx="2" class="hm-l0" />
+              <rect x="12" y="0" width="10" height="10" rx="2" class="hm-l1" />
+              <rect x="24" y="0" width="10" height="10" rx="2" class="hm-l2" />
+              <rect x="36" y="0" width="10" height="10" rx="2" class="hm-l3" />
+              <rect x="48" y="0" width="10" height="10" rx="2" class="hm-l4" />
+            </svg>
+            <span>More</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4" aria-label="Library controls">
+        <details class="sheet-surface rounded-xl group">
+          <summary class="list-none cursor-pointer select-none flex items-center justify-between gap-4 px-6 py-4 rounded-xl group-open:rounded-b-none focus-ring transition-control hover:bg-[var(--bg-raised)]/40">
+            <span class="text-sm font-medium text-[var(--text-primary)]">Themes in rotation</span>
+            <span class="inline-flex items-center gap-3 text-xs font-meta text-[var(--text-muted)]">
+              <span>{{.EnabledThemeCount}} / {{len .Themes}} active</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 transition-transform duration-200 group-open:rotate-180">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-6 pb-6 pt-4 border-t border-[var(--border-hairline)] flex flex-wrap gap-2">
+            {{range .Themes}}
+            <form method="POST" action="/themes/{{.ID}}/toggle">
+              <button type="submit"
+                aria-pressed="{{if .Enabled}}true{{else}}false{{end}}"
+                class="focus-ring transition-control active:scale-[0.98] inline-flex items-center gap-2 h-8 px-3 rounded-lg text-xs border cursor-pointer {{if .Enabled}}bg-[var(--bg-raised)] border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-raised-hover)]{{else}}bg-transparent border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:border-[var(--border-strong)]{{end}}">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0 {{if .Enabled}}bg-[var(--accent)]{{else}}bg-[var(--border-strong)]{{end}}" aria-hidden="true"></span>
+                <span>{{.Name}}</span>
+              </button>
+            </form>
+            {{end}}
+          </div>
+        </details>
+
+        <details class="sheet-surface rounded-xl group">
+          <summary class="list-none cursor-pointer select-none flex items-center justify-between gap-4 px-6 py-4 rounded-xl group-open:rounded-b-none focus-ring transition-control hover:bg-[var(--bg-raised)]/40">
+            <span class="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-[var(--text-muted)]">
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
+              <span>Queue an article</span>
+            </span>
+            <span class="inline-flex items-center gap-3 text-xs text-[var(--text-muted)]">
+              <span class="hidden sm:inline">Auto-fills title and reading time</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 transition-transform duration-200 group-open:rotate-180">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </summary>
+
+          <form method="POST" action="/articles" class="px-6 pb-6 pt-4 border-t border-[var(--border-hairline)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-2">
+              <label for="article-theme" class="text-xs font-medium text-[var(--text-secondary)]">Theme</label>
+              <select id="article-theme" name="theme_id" required class="field-control h-10 px-3 rounded-lg text-sm">
+                {{range .Themes}}
+                  <option value="{{.ID}}">{{.Name}}</option>
+                {{end}}
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="article-topic" class="text-xs font-medium text-[var(--text-secondary)]">Topic</label>
+              <input id="article-topic" name="topic" required placeholder="Raft quorum and split brain"
+                     class="field-control h-10 px-3 rounded-lg text-sm" />
+            </div>
+
+            <div class="sm:col-span-2 flex flex-col gap-2">
+              <label for="article-url" class="text-xs font-medium text-[var(--text-secondary)]">URL</label>
+              <input id="article-url" name="url" type="url" required placeholder="https://example.com/article"
+                     class="field-control font-meta h-10 px-3 rounded-lg text-sm" />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="article-title" class="text-xs font-medium text-[var(--text-secondary)]">Title <span class="text-[var(--text-muted)] font-normal">(optional)</span></label>
+              <input id="article-title" name="title" placeholder="Auto-fetched if blank"
+                     class="field-control h-10 px-3 rounded-lg text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="flex flex-col gap-2">
+                <label for="article-minutes" class="text-xs font-medium text-[var(--text-secondary)]">Minutes</label>
+                <input id="article-minutes" name="est_minutes" type="number" min="1" placeholder="Auto"
+                       class="field-control font-meta h-10 px-3 rounded-lg text-sm" />
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="article-type" class="text-xs font-medium text-[var(--text-secondary)]">Format</label>
+                <select id="article-type" name="source_type" class="field-control h-10 px-3 rounded-lg text-sm">
+                  <option value="docs">Docs</option>
+                  <option value="blog">Blog</option>
+                  <option value="paper">Paper</option>
+                  <option value="video">Video</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 flex flex-col gap-2">
+              <label for="article-summary" class="text-xs font-medium text-[var(--text-secondary)]">Summary <span class="text-[var(--text-muted)] font-normal">(optional)</span></label>
+              <input id="article-summary" name="summary" placeholder="Short note on why this piece is worth reading"
+                     class="field-control h-10 px-3 rounded-lg text-sm" />
+            </div>
+
+            <div class="sm:col-span-2 flex justify-end pt-2">
+              <button type="submit" class="btn-secondary focus-ring inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-medium cursor-pointer w-full sm:w-auto">
+                Add to queue
+              </button>
+            </div>
+          </form>
+        </details>
+      </section>
+    </main>
+
+  </div>
+  {{if and .HasPick (not .DoneToday)}}
+  <script>
+    document.querySelectorAll('[data-open-article]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        fetch('/read', { method: 'POST', keepalive: true }).then(function (res) {
+          if (res.ok) window.location.reload();
+        });
+      });
+    });
+  </script>
+  {{end}}
+</body>
+</html>

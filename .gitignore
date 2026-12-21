@@ -1,0 +1,6 @@
+# Local SQLite database & WAL files
+daily.db
+daily.db-shm
+daily.db-wal
+
+.agents*

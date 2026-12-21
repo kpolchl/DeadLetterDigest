@@ -1,0 +1,558 @@
+{
+  "themes": [
+    {
+      "name": "Linux Processes, Systemd & Access Control",
+      "prompts": [
+        "Why send SIGTERM before SIGKILL, and why can't you kill a zombie process?",
+        "How do capabilities like CAP_NET_BIND_SERVICE avoid running services as root?"
+      ],
+      "articles": [
+        {
+          "topic": "Linux Capabilities & Privilege Splitting",
+          "title": "Linux Manual Pages: capabilities(7)",
+          "url": "https://man7.org/linux/man-pages/man7/capabilities.7.html",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "How root privileges are partitioned into discrete per-thread capabilities."
+        },
+        {
+          "topic": "Signals & Graceful Shutdown",
+          "title": "Linux Manual Pages: signal(7)",
+          "url": "https://man7.org/linux/man-pages/man7/signal.7.html",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Standard signal numbers, default actions, and why SIGKILL/SIGSTOP cannot be caught."
+        },
+        {
+          "topic": "Service Units, Timers & Journald",
+          "title": "systemd Documentation Hub",
+          "url": "https://www.freedesktop.org/wiki/Software/systemd/",
+          "source_type": "docs",
+          "est_minutes": 10,
+          "summary": "Primary manuals for unit dependencies, timers, cgroup placement, and journald."
+        }
+      ]
+    },
+    {
+      "name": "Linux Memory, Storage & Diagnostics",
+      "prompts": [
+        "Why can load average spike while CPU %idle is 95%?",
+        "How do you find deleted-but-open files filling a filesystem?"
+      ],
+      "articles": [
+        {
+          "topic": "60-Second Performance Triage",
+          "title": "Linux Performance Analysis in 60,000 Milliseconds",
+          "url": "https://www.brendangregg.com/blog/2015-12-03/linux-perf-60s-video.html",
+          "source_type": "blog",
+          "est_minutes": 8,
+          "summary": "First 10 commands (uptime, dmesg, vmstat, iostat, top) to isolate CPU vs I/O pressure."
+        },
+        {
+          "topic": "Process Memory Maps & /proc",
+          "title": "Linux Kernel Docs: The /proc Filesystem",
+          "url": "https://docs.kernel.org/filesystems/proc.html",
+          "source_type": "docs",
+          "est_minutes": 18,
+          "summary": "Kernel reference for /proc/<PID>/maps, /proc/meminfo, and sysctl tunables."
+        },
+        {
+          "topic": "System Call Tracing",
+          "title": "Linux Manual Pages: strace(1)",
+          "url": "https://man7.org/linux/man-pages/man1/strace.1.html",
+          "source_type": "docs",
+          "est_minutes": 10,
+          "summary": "Tracing syscalls, filtering network calls (-e trace=network), and summarizing counts (-c)."
+        }
+      ]
+    },
+    {
+      "name": "Networking, DNS, HTTP & TLS",
+      "prompts": [
+        "What distinguishes thousands of TIME_WAIT sockets from CLOSE_WAIT?",
+        "How do you debug an ALB 502 vs 504 or an MTU black hole?"
+      ],
+      "articles": [
+        {
+          "topic": "DNS Hierarchy & Record Types",
+          "title": "Cloudflare Learning: What is DNS?",
+          "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+          "source_type": "docs",
+          "est_minutes": 7,
+          "summary": "Recursive resolvers, root/TLD servers, TTL caching, and core record types."
+        },
+        {
+          "topic": "Autonomous Systems & Internet Routing",
+          "title": "Cloudflare Learning: What is BGP?",
+          "url": "https://www.cloudflare.com/learning/security/glossary/what-is-bgp/",
+          "source_type": "docs",
+          "est_minutes": 6,
+          "summary": "How BGP exchanges reachability across autonomous systems."
+        },
+        {
+          "topic": "HTTP Semantics & Status Codes",
+          "title": "RFC 9110: HTTP Semantics",
+          "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+          "source_type": "paper",
+          "est_minutes": 25,
+          "summary": "Canonical specification for method idempotency, caching headers, and status codes."
+        }
+      ]
+    },
+    {
+      "name": "Git & Version Control Workflows",
+      "prompts": [
+        "When should you rebase locally vs merge/revert on shared branches?",
+        "How do you recover a commit after an accidental git reset --hard?"
+      ],
+      "articles": [
+        {
+          "topic": "Git Branching, Rebasing & Internals",
+          "title": "Pro Git (Official Online Book)",
+          "url": "https://git-scm.com/book/en/v2",
+          "source_type": "docs",
+          "est_minutes": 20,
+          "summary": "Authoritative guide to Git's DAG object model, rebasing, reflog, and hooks."
+        },
+        {
+          "topic": "Modern Git Defaults & Worktrees",
+          "title": "Pro Git 3rd Edition Preview",
+          "url": "https://progit3.com/",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "Updated coverage of modern Git workflows, worktrees, and monorepo tooling."
+        }
+      ]
+    },
+    {
+      "name": "CI/CD, GitOps & Deployment Strategies",
+      "prompts": [
+        "Why build once and promote the same immutable artifact tag across environments?",
+        "How do pull-based GitOps reconcilers prevent cluster drift?"
+      ],
+      "articles": [
+        {
+          "topic": "Software Delivery Metrics",
+          "title": "DORA Metrics Guide",
+          "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+          "source_type": "docs",
+          "est_minutes": 8,
+          "summary": "Speed and stability metrics and why high-performing teams improve both together."
+        },
+        {
+          "topic": "Declarative GitOps Reconciliation",
+          "title": "Argo CD Official Documentation",
+          "url": "https://argo-cd.readthedocs.io/en/stable/",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Pull-based Kubernetes reconciliation, selfHeal drift correction, and Git-backed rollbacks."
+        },
+        {
+          "topic": "Decoupling Deploy from Release",
+          "title": "Feature Toggles (Martin Fowler)",
+          "url": "https://martinfowler.com/articles/feature-toggles.html",
+          "source_type": "blog",
+          "est_minutes": 18,
+          "summary": "Taxonomy of release, ops, and experiment toggles for trunk-based development."
+        }
+      ]
+    },
+    {
+      "name": "Containers, Docker & OCI Runtimes",
+      "prompts": [
+        "How do namespaces and cgroups combine to isolate a container?",
+        "Why does PID 1 inside a container ignore default SIGKILL/SIGTERM behavior?"
+      ],
+      "articles": [
+        {
+          "topic": "Minimal Images & Multi-Stage Builds",
+          "title": "Docker Docs: Multi-stage Builds",
+          "url": "https://docs.docker.com/build/building/multi-stage/",
+          "source_type": "docs",
+          "est_minutes": 6,
+          "summary": "Keeping compilers and build dependencies out of final production images."
+        },
+        {
+          "topic": "Linux Namespace Isolation",
+          "title": "Linux Manual Pages: namespaces(7)",
+          "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html",
+          "source_type": "docs",
+          "est_minutes": 14,
+          "summary": "Kernel reference for PID, net, mount, IPC, UTS, and user namespaces."
+        },
+        {
+          "topic": "Unified Resource Control",
+          "title": "Linux Kernel Docs: Control Group v2",
+          "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html",
+          "source_type": "docs",
+          "est_minutes": 20,
+          "summary": "How the unified cgroup v2 hierarchy limits CPU, memory, and I/O."
+        }
+      ]
+    },
+    {
+      "name": "Kubernetes Architecture & Troubleshooting",
+      "prompts": [
+        "How do liveness, readiness, and startup probes differ in effect?",
+        "Why is community ingress-nginx retiring in 2026 and what replaces it?"
+      ],
+      "articles": [
+        {
+          "topic": "Ingress NGINX Retirement & Migration",
+          "title": "Kubernetes Blog: Ingress NGINX Retirement Notice",
+          "url": "https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/",
+          "source_type": "blog",
+          "est_minutes": 5,
+          "summary": "Official timeline for ingress-nginx EOL and recommended migration paths."
+        },
+        {
+          "topic": "Role-Oriented Cluster Traffic Routing",
+          "title": "Kubernetes Gateway API Docs",
+          "url": "https://gateway-api.sigs.k8s.io/",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "GatewayClass, Gateway, and HTTPRoute design replacing legacy Ingress annotations."
+        },
+        {
+          "topic": "Pod Lifecycle, Probes & Termination",
+          "title": "Kubernetes Docs: Pods",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/",
+          "source_type": "docs",
+          "est_minutes": 14,
+          "summary": "Pod phases, init/sidecar containers, probes, and graceful shutdown."
+        }
+      ]
+    },
+    {
+      "name": "Infrastructure as Code & Config Management",
+      "prompts": [
+        "Why is Terraform state sensitive even when secrets aren't hardcoded in .tf files?",
+        "How does S3 native lockfile locking replace DynamoDB state locks?"
+      ],
+      "articles": [
+        {
+          "topic": "Terraform State & Remote Backends",
+          "title": "Terraform Docs: State",
+          "url": "https://developer.hashicorp.com/terraform/language/state",
+          "source_type": "docs",
+          "est_minutes": 10,
+          "summary": "Why state exists, drift detection, and safe refactoring with moved blocks."
+        },
+        {
+          "topic": "S3 Native State Locking",
+          "title": "Terraform Docs: S3 Backend",
+          "url": "https://developer.hashicorp.com/terraform/language/backend/s3",
+          "source_type": "docs",
+          "est_minutes": 8,
+          "summary": "Configuring remote S3 state with use_lockfile locking and encryption."
+        },
+        {
+          "topic": "Idempotent Host Configuration",
+          "title": "Ansible Community Documentation",
+          "url": "https://docs.ansible.com/",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Playbooks, roles, handlers, variable precedence, and ansible-vault."
+        }
+      ]
+    },
+    {
+      "name": "Cloud Architecture & AWS Core Services",
+      "prompts": [
+        "How do security groups differ from NACLs, and VPC peering from Transit Gateway?",
+        "What distinguishes RDS Multi-AZ from read replicas?"
+      ],
+      "articles": [
+        {
+          "topic": "Six Pillars of Cloud Architecture",
+          "title": "AWS Well-Architected Framework",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "Reliability, security, cost optimization, and operational excellence principles."
+        },
+        {
+          "topic": "Multi-Account Terraform State on AWS",
+          "title": "AWS Prescriptive Guidance: Terraform Backend Best Practices",
+          "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/terraform-aws-provider-best-practices/backend.html",
+          "source_type": "docs",
+          "est_minutes": 10,
+          "summary": "Isolation, blast-radius reduction, and securing remote state buckets."
+        }
+      ]
+    },
+    {
+      "name": "Observability, Monitoring & Reliability Targets",
+      "prompts": [
+        "Why can't you average p99 latencies across hosts, and how do histograms fix it?",
+        "How does multi-window SLO burn-rate alerting reduce alert fatigue?"
+      ],
+      "articles": [
+        {
+          "topic": "Aggregating Percentiles Correctly",
+          "title": "Prometheus Best Practices: Histograms and Summaries",
+          "url": "https://prometheus.io/docs/practices/histograms/",
+          "source_type": "docs",
+          "est_minutes": 9,
+          "summary": "Why quantiles aren't additive and how histogram_quantile aggregates across instances."
+        },
+        {
+          "topic": "Vendor-Neutral Telemetry",
+          "title": "OpenTelemetry Observability Primer",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+          "source_type": "docs",
+          "est_minutes": 8,
+          "summary": "Signals, spans, context propagation, and instrumenting once."
+        },
+        {
+          "topic": "Resource Saturation & Bottlenecks",
+          "title": "The USE Method (Brendan Gregg)",
+          "url": "https://www.brendangregg.com/usemethod.html",
+          "source_type": "blog",
+          "est_minutes": 10,
+          "summary": "Systematic Utilization, Saturation, and Errors checklist for hardware and OS resources."
+        }
+      ]
+    },
+    {
+      "name": "Security, Secrets & Supply Chain Hardening",
+      "prompts": [
+        "Why is CVSS score alone insufficient for prioritizing CVEs?",
+        "How do cosign signatures and SLSA provenance protect CI/CD pipelines?"
+      ],
+      "articles": [
+        {
+          "topic": "Web Application Risk Baseline",
+          "title": "OWASP Top 10",
+          "url": "https://owasp.org/Top10/",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Broken Access Control, Injection, SSRF, and modern mitigation baselines."
+        },
+        {
+          "topic": "Build Provenance & Supply Chain Levels",
+          "title": "SLSA Security Levels",
+          "url": "https://slsa.dev/spec/v1.2/levels",
+          "source_type": "paper",
+          "est_minutes": 10,
+          "summary": "Verifiable build integrity and provenance attestations from source to artifact."
+        },
+        {
+          "topic": "Dynamic Secrets & Unsealing",
+          "title": "HashiCorp Vault Documentation",
+          "url": "https://developer.hashicorp.com/vault/docs",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Short-lived dynamic credentials, encryption-as-a-service, and auto-unseal."
+        }
+      ]
+    },
+    {
+      "name": "Shell Scripting & Ops Tooling (Bash, Python, Go)",
+      "prompts": [
+        "Where does set -e stop exiting on failure in Bash?",
+        "Why does Go shine for single-binary infrastructure CLIs?"
+      ],
+      "articles": [
+        {
+          "topic": "Word Splitting, Globs & set -e Traps",
+          "title": "Greg's Wiki: BashPitfalls",
+          "url": "https://mywiki.wooledge.org/BashPitfalls",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "Catalog of classic Bash bugs and their safe, properly quoted replacements."
+        },
+        {
+          "topic": "Idiomatic Go Error Handling & Concurrency",
+          "title": "Effective Go",
+          "url": "https://go.dev/doc/effective_go",
+          "source_type": "docs",
+          "est_minutes": 25,
+          "summary": "Canonical guide to Go interfaces, defer, goroutines, and error values."
+        }
+      ]
+    },
+    {
+      "name": "DevOps Culture, SRE & Resilience Patterns",
+      "prompts": [
+        "Why is 'human error' rejected in blameless postmortems?",
+        "How do circuit breakers, bulkheads, and jittered backoff stop retry storms?"
+      ],
+      "articles": [
+        {
+          "topic": "SLOs, Toil & Blameless Culture",
+          "title": "Google SRE Book (Table of Contents)",
+          "url": "https://sre.google/sre-book/table-of-contents/",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "Foundational chapters on error budgets, eliminating toil, and sustainable on-call."
+        },
+        {
+          "topic": "Preventing Cascading Failures",
+          "title": "Circuit Breaker Pattern (Martin Fowler)",
+          "url": "https://martinfowler.com/bliki/CircuitBreaker.html",
+          "source_type": "blog",
+          "est_minutes": 5,
+          "summary": "Closed, open, and half-open states to fail fast on degraded dependencies."
+        },
+        {
+          "topic": "Retry Amplification & Jitter",
+          "title": "AWS Builders' Library: Timeouts, Retries & Backoff with Jitter",
+          "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+          "source_type": "paper",
+          "est_minutes": 14,
+          "summary": "Why naive retries cause outages and how full jitter stabilizes recovery."
+        }
+      ]
+    },
+    {
+      "name": "Distributed Systems & System Design",
+      "prompts": [
+        "What does PACELC capture that CAP alone misses?",
+        "How do Transactional Outbox and Sagas replace distributed 2PC?"
+      ],
+      "articles": [
+        {
+          "topic": "Scalability Building Blocks & Back-of-Envelope Math",
+          "title": "System Design Primer",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "source_type": "docs",
+          "est_minutes": 20,
+          "summary": "Consistent hashing, caching, sharding, and worked architecture tradeoffs."
+        },
+        {
+          "topic": "Outbox, Saga & CQRS Patterns",
+          "title": "Microservices.io Patterns Catalog",
+          "url": "https://microservices.io/patterns/",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Concrete patterns for reliable event publishing and eventual consistency."
+        },
+        {
+          "topic": "Leader Election & Log Replication",
+          "title": "The Secret Lives of Data: Raft Consensus",
+          "url": "https://thesecretlivesofdata.com/raft/",
+          "source_type": "blog",
+          "est_minutes": 10,
+          "summary": "Interactive visual walkthrough of Raft quorums, terms, and split-brain safety."
+        }
+      ]
+    },
+    {
+      "name": "Production Incident Triage & Behavioral Stories",
+      "prompts": [
+        "Why stabilize or roll back before root-causing during a live outage?",
+        "What 3 questions do you ask before any risky production change?"
+      ],
+      "articles": [
+        {
+          "topic": "Live Incident Command & Roles",
+          "title": "PagerDuty Incident Response Guide",
+          "url": "https://response.pagerduty.com/",
+          "source_type": "docs",
+          "est_minutes": 12,
+          "summary": "Practical playbook for Incident Commanders, triage, and status comms."
+        },
+        {
+          "topic": "Structured Outage Response",
+          "title": "Google SRE Book: Managing Incidents",
+          "url": "https://sre.google/sre-book/managing-incidents/",
+          "source_type": "docs",
+          "est_minutes": 11,
+          "summary": "Separating coordination from debugging to minimize MTTR under pressure."
+        }
+      ]
+    },
+    {
+      "name": "Apache Kafka & Event Streaming",
+      "prompts": [
+        "How do acks=all and min.insync.replicas protect acknowledged writes?",
+        "Why does cooperative sticky rebalancing eliminate stop-the-world pauses?"
+      ],
+      "articles": [
+        {
+          "topic": "Log Segments, ISR & Delivery Semantics",
+          "title": "Apache Kafka Design Documentation",
+          "url": "https://kafka.apache.org/documentation/#design",
+          "source_type": "docs",
+          "est_minutes": 18,
+          "summary": "Partition append-only logs, zero-copy delivery, ISR replication, and compaction."
+        },
+        {
+          "topic": "KRaft Metadata Quorum & Configs",
+          "title": "Apache Kafka Documentation",
+          "url": "https://kafka.apache.org/documentation/",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "KRaft Raft-based controller architecture, producer idempotence, and Streams vs Connect."
+        }
+      ]
+    },
+    {
+      "name": "Redis Caching, Persistence & Clustering",
+      "prompts": [
+        "Why does RDB/AOF fork() cause memory spikes under heavy writes?",
+        "How do hash tags force related keys into the same Redis Cluster slot?"
+      ],
+      "articles": [
+        {
+          "topic": "RDB, AOF, Hybrid & Copy-on-Write",
+          "title": "Redis Persistence Documentation",
+          "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+          "source_type": "docs",
+          "est_minutes": 10,
+          "summary": "Tradeoffs across RDB snapshots, AOF fsync modes, and Redis 7 hybrid persistence."
+        },
+        {
+          "topic": "16,384 Hash Slots & MOVED/ASK Redirects",
+          "title": "Redis Cluster Specification",
+          "url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+          "source_type": "docs",
+          "est_minutes": 16,
+          "summary": "Slot sharding, hash tags, failover, and client redirection protocol."
+        },
+        {
+          "topic": "Distributed Locks & Fencing Tokens",
+          "title": "How to Do Distributed Locking (Martin Kleppmann)",
+          "url": "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html",
+          "source_type": "blog",
+          "est_minutes": 12,
+          "summary": "Critical examination of Redlock, GC pauses, and why fencing tokens matter."
+        }
+      ]
+    },
+    {
+      "name": "PostgreSQL Internals & Operations",
+      "prompts": [
+        "How do xmin/xmax snapshots let readers and writers run without blocking?",
+        "Why is work_mem a per-operation budget rather than per-connection?"
+      ],
+      "articles": [
+        {
+          "topic": "MVCC & Snapshot Isolation",
+          "title": "PostgreSQL Docs: Concurrency Control",
+          "url": "https://www.postgresql.org/docs/current/mvcc.html",
+          "source_type": "docs",
+          "est_minutes": 14,
+          "summary": "Read Committed, Repeatable Read, Serializable (SSI), and lock diagnostics."
+        },
+        {
+          "topic": "Dead Tuples, Visibility Maps & XID Wraparound",
+          "title": "PostgreSQL Docs: Routine Vacuuming",
+          "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
+          "source_type": "docs",
+          "est_minutes": 16,
+          "summary": "How VACUUM, VACUUM FREEZE, and autovacuum prevent bloat and shutdowns."
+        },
+        {
+          "topic": "B-Tree Indexes & Leftmost-Prefix Rules",
+          "title": "Use The Index, Luke!",
+          "url": "https://use-the-index-luke.com/",
+          "source_type": "docs",
+          "est_minutes": 15,
+          "summary": "Practical SQL indexing, composite key ordering, and avoiding N+1/offset traps."
+        }
+      ]
+    }
+  ]
+}
