@@ -1,0 +1,6 @@
+.git
+.github
+.agents
+daily.db
+daily.db-*
+daily-reader
