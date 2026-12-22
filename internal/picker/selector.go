@@ -11,6 +11,13 @@ import (
 	"daily-reader/internal/domain"
 )
 
+const (
+	maxLinkChecks      = 8
+	maxChecksPerTheme  = 2
+	linkCheckBudget    = 20 * time.Second // stays under the server's WriteTimeout
+	maxCandidateThemes = 1000
+)
+
 type Selector struct {
 	store     domain.Store
 	inspector domain.PageInspector
@@ -49,33 +56,67 @@ func (s *Selector) GetOrPickToday(ctx context.Context) (domain.DailyView, error)
 		return view, err
 	}
 
-	for attempt := 0; attempt < 18; attempt++ {
-		themeIDs, err := s.store.CandidateThemes(ctx, 3)
+	themeIDs, err := s.store.CandidateThemes(ctx, maxCandidateThemes)
+	if err != nil {
+		return view, err
+	}
+	// Themes arrive least recently picked first. Vary the choice among the top three.
+	top := min(3, len(themeIDs))
+	rand.Shuffle(top, func(i, j int) { themeIDs[i], themeIDs[j] = themeIDs[j], themeIDs[i] })
+
+	checkCtx, cancel := context.WithTimeout(ctx, linkCheckBudget)
+	defer cancel()
+
+	var fallback *domain.Article
+	checks := 0
+
+	for _, themeID := range themeIDs {
+		articles, err := s.store.UnreadArticlesByTheme(ctx, themeID)
 		if err != nil {
 			return view, err
 		}
-		if len(themeIDs) == 0 {
-			return view, domain.ErrNoUnreadArticles
-		}
 
-		chosenThemeID := themeIDs[rand.Intn(len(themeIDs))]
-		articles, err := s.store.UnreadArticlesByTheme(ctx, chosenThemeID)
-		if err != nil {
-			return view, err
-		}
-
+		unknown := 0
 		for _, art := range articles {
-			if s.inspector.IsAlive(ctx, art.URL) {
-				if err := s.store.SaveDailyPick(ctx, today, chosenThemeID, art.ID); err != nil {
+			if checks >= maxLinkChecks || unknown >= maxChecksPerTheme || checkCtx.Err() != nil {
+				break
+			}
+			checks++
+
+			switch s.inspector.Check(checkCtx, art.URL) {
+			case domain.LinkOK:
+				return s.savePick(ctx, today, art)
+			case domain.LinkGone:
+				if err := s.store.SetArticleStatus(ctx, art.ID, domain.StatusBroken); err != nil {
 					return view, err
 				}
-				return s.store.GetPickByDate(ctx, today)
+			default:
+				unknown++
+				if fallback == nil {
+					fallback = &art
+				}
 			}
-			_ = s.store.SetArticleStatus(ctx, art.ID, domain.StatusBroken)
+		}
+
+		if checks >= maxLinkChecks || checkCtx.Err() != nil {
+			break
 		}
 	}
 
+	// Nothing could be verified (offline, or sites blocking the checker).
+	// Serve an unverified article and leave its status alone.
+	if fallback != nil {
+		return s.savePick(ctx, today, *fallback)
+	}
+
 	return view, domain.ErrNoUnreadArticles
+}
+
+func (s *Selector) savePick(ctx context.Context, date string, art domain.Article) (domain.DailyView, error) {
+	if err := s.store.SaveDailyPick(ctx, date, art.ThemeID, art.ID); err != nil {
+		return domain.DailyView{}, err
+	}
+	return s.store.GetPickByDate(ctx, date)
 }
 
 func (s *Selector) MarkRead(ctx context.Context) error {

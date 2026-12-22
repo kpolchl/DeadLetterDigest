@@ -21,6 +21,15 @@ const (
 	StatusBroken  ArticleStatus = "broken"
 )
 
+// LinkStatus is the result of checking whether an article URL is reachable.
+type LinkStatus int
+
+const (
+	LinkUnknown LinkStatus = iota // timeout, 403, 429, 5xx: try again later
+	LinkOK
+	LinkGone // 404 or 410
+)
+
 type Theme struct {
 	ID         int
 	Name       string
@@ -125,6 +134,6 @@ type Store interface {
 }
 
 type PageInspector interface {
-	IsAlive(ctx context.Context, rawURL string) bool
+	Check(ctx context.Context, rawURL string) LinkStatus
 	Inspect(ctx context.Context, rawURL string) (title string, estMinutes int)
 }

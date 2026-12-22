@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"daily-reader/internal/domain"
 )
 
 type HTTPInspector struct {
@@ -20,25 +22,34 @@ func NewHTTPInspector(timeout time.Duration) *HTTPInspector {
 	}
 }
 
-func (h *HTTPInspector) IsAlive(ctx context.Context, rawURL string) bool {
-	if h.tryRequest(ctx, http.MethodHead, rawURL) {
-		return true
+// Check tries HEAD first, then GET, because some servers reject HEAD.
+// Only 404 and 410 mean the page is gone.
+func (h *HTTPInspector) Check(ctx context.Context, rawURL string) domain.LinkStatus {
+	if code := h.statusCode(ctx, http.MethodHead, rawURL); code >= 200 && code < 400 {
+		return domain.LinkOK
 	}
-	return h.tryRequest(ctx, http.MethodGet, rawURL)
+	switch code := h.statusCode(ctx, http.MethodGet, rawURL); {
+	case code >= 200 && code < 400:
+		return domain.LinkOK
+	case code == http.StatusNotFound || code == http.StatusGone:
+		return domain.LinkGone
+	}
+	return domain.LinkUnknown
 }
 
-func (h *HTTPInspector) tryRequest(ctx context.Context, method, rawURL string) bool {
+// statusCode returns 0 when no response was received.
+func (h *HTTPInspector) statusCode(ctx context.Context, method, rawURL string) int {
 	req, err := http.NewRequestWithContext(ctx, method, rawURL, nil)
 	if err != nil {
-		return false
+		return 0
 	}
 	req.Header.Set("User-Agent", "DeadLetterDigest/1.0")
 	resp, err := h.client.Do(req)
 	if err != nil {
-		return false
+		return 0
 	}
 	_ = resp.Body.Close()
-	return resp.StatusCode >= 200 && resp.StatusCode < 400
+	return resp.StatusCode
 }
 
 var (

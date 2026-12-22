@@ -104,15 +104,10 @@ func (s *SQLiteStore) Migrate(ctx context.Context) error {
 	return nil
 }
 
+// SeedIfEmpty syncs the embedded seed into the database on every start.
+// It adds new themes and articles and refreshes theme prompts, while keeping
+// read history, article status and theme toggles.
 func (s *SQLiteStore) SeedIfEmpty(ctx context.Context, themes []domain.SeedTheme) error {
-	var count int
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM themes`).Scan(&count); err != nil {
-		return err
-	}
-	if count > 0 {
-		return nil
-	}
-
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -120,15 +115,23 @@ func (s *SQLiteStore) SeedIfEmpty(ctx context.Context, themes []domain.SeedTheme
 	defer tx.Rollback()
 
 	for _, t := range themes {
-		promptsJSON, _ := json.Marshal(t.Prompts)
-		res, err := tx.ExecContext(ctx,
-			`INSERT INTO themes (name, enabled, prompts) VALUES (?, 1, ?)`,
-			t.Name, string(promptsJSON),
-		)
+		promptsJSON, err := json.Marshal(t.Prompts)
 		if err != nil {
 			return err
 		}
-		themeID, _ := res.LastInsertId()
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO themes (name, prompts) VALUES (?, ?)
+			 ON CONFLICT(name) DO UPDATE SET prompts = excluded.prompts`,
+			t.Name, string(promptsJSON),
+		); err != nil {
+			return err
+		}
+		var themeID int64
+		if err := tx.QueryRowContext(ctx,
+			`SELECT id FROM themes WHERE name = ?`, t.Name,
+		).Scan(&themeID); err != nil {
+			return err
+		}
 
 		for _, a := range t.Articles {
 			mins := a.EstMinutes

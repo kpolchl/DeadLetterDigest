@@ -85,12 +85,13 @@ func (f *fakeStore) ReadActivity(_ context.Context, sinceDate string) ([]domain.
 	return out, nil
 }
 
+// fakeInspector reports LinkUnknown for any URL it has no status for.
 type fakeInspector struct {
-	alive map[string]bool
+	status map[string]domain.LinkStatus
 }
 
-func (i *fakeInspector) IsAlive(_ context.Context, rawURL string) bool {
-	return i.alive[rawURL]
+func (i *fakeInspector) Check(_ context.Context, rawURL string) domain.LinkStatus {
+	return i.status[rawURL]
 }
 func (i *fakeInspector) Inspect(context.Context, string) (string, int) {
 	return "Title", 6
@@ -105,7 +106,10 @@ func TestGetOrPickToday_SkipsBrokenAndStaysDeterministic(t *testing.T) {
 		},
 	}
 	insp := &fakeInspector{
-		alive: map[string]bool{"https://dead.example": false, "https://good.example": true},
+		status: map[string]domain.LinkStatus{
+			"https://dead.example": domain.LinkGone,
+			"https://good.example": domain.LinkOK,
+		},
 	}
 
 	sel := NewSelector(st, insp, time.UTC)
@@ -125,6 +129,28 @@ func TestGetOrPickToday_SkipsBrokenAndStaysDeterministic(t *testing.T) {
 	view2, err := sel.GetOrPickToday(context.Background())
 	if err != nil || view2.Article.ID != 2 {
 		t.Fatalf("expected deterministic repeat pick 2, got %+v (err=%v)", view2, err)
+	}
+}
+
+func TestGetOrPickToday_UnreachableLinksAreNotMarkedBroken(t *testing.T) {
+	st := &fakeStore{
+		picks: make(map[string]domain.DailyView),
+		articles: []domain.Article{
+			{ID: 1, ThemeID: 1, URL: "https://one.example", Status: domain.StatusUnread},
+			{ID: 2, ThemeID: 1, URL: "https://two.example", Status: domain.StatusUnread},
+		},
+	}
+	sel := NewSelector(st, &fakeInspector{}, time.UTC)
+
+	view, err := sel.GetOrPickToday(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if view.Article.ID != 1 {
+		t.Fatalf("expected fallback article 1, got %d", view.Article.ID)
+	}
+	if len(st.broken) != 0 {
+		t.Fatalf("expected nothing marked broken, got %v", st.broken)
 	}
 }
 
